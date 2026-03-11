@@ -1,0 +1,24 @@
+name: Supabase Keep Alive (Entel Atlas)
+
+on:
+  schedule:
+    - cron: '0 12 * * 1,4' # Runs at 12:00 PM UTC every Monday and Thursday
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          # Fetching metadata from the database to register activity
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X GET "https://hlnaondjcveactcdungk.supabase.co/rest/v1/" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhsbmFvbmRqY3ZlYWN0Y2R1bmdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2MjgwNjksImV4cCI6MjA4ODIwNDA2OX0.w8XavAs1mG3rgmIexGFD93uzZbzBDr7eIuJIhdSWKRw" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhsbmFvbmRqY3ZlYWN0Y2R1bmdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2MjgwNjksImV4cCI6MjA4ODIwNDA2OX0.w8XavAs1mG3rgmIexGFD93uzZbzBDr7eIuJIhdSWKRw")
+            
+          echo "Supabase responded with HTTP status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "Failed to ping Supabase correctly."
+            exit 1
+          fi
